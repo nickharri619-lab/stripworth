@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://nickharri619-lab.github.io/stripworth/sitemap.xml
+Sitemap: https://stripworth.com/sitemap.xml
