@@ -53,7 +53,7 @@ if ($("quick")) {
 const TALLY_ID = "EqXWkr";
 const tallySrc = buyer => `https://tally.so/embed/${TALLY_ID}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1` +
   (buyer ? `&buyer=${encodeURIComponent(buyer)}` : "");
-if ($("sellForm")) $("sellForm").src = tallySrc("");
+if ($("sellForm")) $("sellForm").src = tallySrc($("sellForm").dataset.buyer || "");
 function pickBuyer(n) { $("sellForm").src = tallySrc(n); $("sellForm").scrollIntoView({behavior: "smooth"}); }
 const BUYERS = [
   {name: "Paul — NYC (all 5 boroughs)", state: "NY", areas: ["new york city", "nyc", "manhattan", "brooklyn", "queens", "bronx", "staten island"],
