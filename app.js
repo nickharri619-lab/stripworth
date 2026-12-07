@@ -56,8 +56,6 @@ const tallySrc = buyer => `https://tally.so/embed/${TALLY_ID}?alignLeft=1&hideTi
 if ($("sellForm")) $("sellForm").src = tallySrc($("sellForm").dataset.buyer || "");
 function pickBuyer(n) { $("sellForm").src = tallySrc(n); $("sellForm").scrollIntoView({behavior: "smooth"}); }
 const BUYERS = [
-  {name: "Paul — NYC (all 5 boroughs)", state: "NY", areas: ["new york city", "nyc", "manhattan", "brooklyn", "queens", "bronx", "staten island"],
-   pickup: true, pays: "Cash · Zelle", speed: "Paid on the spot", buys: "Diabetic supplies", recurring: true, verified: true},
   {name: "Diabetic Supply Guys — Orlando", state: "FL", areas: ["orlando"],
    pickup: true, pays: "Ask when you request an offer", speed: "Local pickup", buys: "Strips · CGMs · Omnipods", recurring: false, verified: false},
 ];
