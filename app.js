@@ -91,7 +91,7 @@ if ($("city")) {
     const list = near.map(b => card(b, true)).concat(state.slice(0, 9).map(b => card(b, false)));
     const code = st || nearSt;
     box.innerHTML = (list.join("") ||
-      `<div class="card" style="grid-column:1/-1"><h3 style="margin-top:0">No listed buyer here yet</h3><p style="margin:0">Send us your details below anyway and we'll find you an offer, or <a href="prices.html#mail">sell by mail</a> with a free shipping label.</p></div>`) +
+      `<div class="card" style="grid-column:1/-1"><h3 style="margin-top:0">No listed buyer here yet</h3><p style="margin:0">Send us your details below anyway and we'll find you an offer, or <a href="sell-to-stripworth.html">sell directly to StripWorth</a> by mail with a free label.</p></div>`) +
       (code ? `<p class="note" style="grid-column:1/-1;margin:0"><a href="sell-test-strips-${STATE_NAMES[code].replace(/[^a-z]+/g, "-")}.html">See all buyers in ${STATE_NAMES[code].replace(/\b\w/g, c => c.toUpperCase())} →</a></p>` : "");
   };
   $("findBtn").onclick = find;
