@@ -1,5 +1,5 @@
 const PHONE = "+13479460494";
-const CONTACT_EMAIL = "stripworth.leads@gmail.com";
+const CONTACT_EMAIL = "leads@stripworth.com";
 const SMS = "sms:" + PHONE + "?&body=" + encodeURIComponent("Hi StripWorth, I have some supplies to sell: ");
 const $ = id => document.getElementById(id);
 document.querySelectorAll("[data-sms]").forEach(a => a.href = SMS);
