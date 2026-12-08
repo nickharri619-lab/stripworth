@@ -55,35 +55,44 @@ const tallySrc = buyer => `https://tally.so/embed/${TALLY_ID}?alignLeft=1&hideTi
   (buyer ? `&buyer=${encodeURIComponent(buyer)}` : "");
 if ($("sellForm")) $("sellForm").src = tallySrc($("sellForm").dataset.buyer || "");
 function pickBuyer(n) { $("sellForm").src = tallySrc(n); $("sellForm").scrollIntoView({behavior: "smooth"}); }
-const BUYERS = [
-  {name: "Diabetic Supply Guys — Orlando", state: "FL", areas: ["orlando"],
-   pickup: true, pays: "Ask when you request an offer", speed: "Local pickup", buys: "Strips · CGMs · Omnipods", recurring: false, verified: false},
-];
-const STATES = {ny: "NY", "new york": "NY", fl: "FL", florida: "FL", ca: "CA", california: "CA", me: "ME", maine: "ME", pa: "PA", pennsylvania: "PA"};
-const CITY_STATE = {"new york city": "NY", nyc: "NY", manhattan: "NY", brooklyn: "NY", queens: "NY", bronx: "NY", "staten island": "NY", "long island": "NY",
-  miami: "FL", orlando: "FL", tampa: "FL", jacksonville: "FL", "fort lauderdale": "FL", "los angeles": "CA", "san diego": "CA", "san francisco": "CA",
-  sacramento: "CA", "san jose": "CA", portland: "ME", bangor: "ME", lewiston: "ME", philadelphia: "PA", pittsburgh: "PA", allentown: "PA",
-  harrisburg: "PA", scranton: "PA"};
+const VERIFIED = [];
+const STATE_NAMES = {AL:"alabama",AK:"alaska",AZ:"arizona",AR:"arkansas",CA:"california",CO:"colorado",CT:"connecticut",DE:"delaware",DC:"washington dc",
+  FL:"florida",GA:"georgia",HI:"hawaii",ID:"idaho",IL:"illinois",IN:"indiana",IA:"iowa",KS:"kansas",KY:"kentucky",LA:"louisiana",ME:"maine",MD:"maryland",
+  MA:"massachusetts",MI:"michigan",MN:"minnesota",MS:"mississippi",MO:"missouri",MT:"montana",NE:"nebraska",NV:"nevada",NH:"new hampshire",NJ:"new jersey",
+  NM:"new mexico",NY:"new york",NC:"north carolina",ND:"north dakota",OH:"ohio",OK:"oklahoma",OR:"oregon",PA:"pennsylvania",RI:"rhode island",
+  SC:"south carolina",SD:"south dakota",TN:"tennessee",TX:"texas",UT:"utah",VT:"vermont",VA:"virginia",WA:"washington",WV:"west virginia",WI:"wisconsin",WY:"wyoming"};
+const NYC = ["new york city", "nyc", "manhattan", "brooklyn", "queens", "bronx", "staten island"];
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const DIRLIST = (typeof BUYERS_DIR !== "undefined" ? BUYERS_DIR : []).map(b => ({...b, verified: false}));
+const ALL = VERIFIED.concat(DIRLIST);
 function card(b, near) {
-  return `<div class="card buyer"><h3>${b.name}</h3>
+  return `<div class="card buyer"><h3>${esc(b.n)}</h3>
   <div style="margin:4px 0 8px">${b.verified ? '<span class="pill">✓ Verified by StripWorth</span> '
-    : '<span class="pill" style="background:#fff4e5;color:#8a5a00" title="Listed from public info. StripWorth has not checked this buyer yet.">Unverified</span> '}${
+    : '<span class="pill" style="background:#fff4e5;color:#8a5a00" title="Found in public listings. Not checked by StripWorth and not affiliated.">Unverified</span> '}${
     near ? '<span class="pill" style="background:#eef1f7;color:var(--muted)">Serves your area</span>' : ''}</div>
-  <ul><li>${b.pickup ? "Picks up locally" : "Mail-in only"}</li><li>Pays: ${b.pays} · ${b.speed}</li><li>Buys: ${b.buys}</li>${
-    b.recurring ? "<li>Better rates for regular sellers</li>" : ""}</ul>
-  <a class="btn" href="#offer" onclick="pickBuyer('${b.name.replace(/'/g, "")}');return false">Get an offer</a></div>`;
+  <ul><li>${esc(b.a)}</li><li>${esc(b.how)}</li><li>Buys: ${esc(b.buys)}</li>${b.pay ? `<li>Pays: ${esc(b.pay)}</li>` : ""}</ul>
+  <a class="btn" href="#offer" onclick='pickBuyer(${JSON.stringify(b.n).replace(/'/g, "")});return false'>Request an offer</a></div>`;
+}
+function stateOf(t) {
+  if (NYC.includes(t)) return "NY";
+  const up = t.toUpperCase();
+  if (STATE_NAMES[up]) return up;
+  return Object.keys(STATE_NAMES).find(k => STATE_NAMES[k] === t) || null;
 }
 if ($("city")) {
   const box = $("localResults"), cityIn = $("city");
   const find = () => {
     const t = cityIn.value.trim().toLowerCase();
     if (!t) { box.innerHTML = ""; return; }
-    const ck = Object.keys(CITY_STATE).find(c => c.startsWith(t));
-    const st = STATES[t] || CITY_STATE[t] || (ck && CITY_STATE[ck]);
-    const near = BUYERS.filter(b => b.areas.some(a => a.includes(t) || t.includes(a)));
-    const state = BUYERS.filter(b => b.state === st && !near.includes(b));
-    box.innerHTML = near.map(b => card(b, true)).join("") + state.map(b => card(b, false)).join("") ||
-      `<div class="card" style="grid-column:1/-1"><h3 style="margin-top:0">No local buyer here yet</h3><p style="margin:0">Send us your details below anyway and we'll find you one, or <a href="prices.html#mail">sell by mail</a> with a free shipping label.</p></div>`;
+    const st = stateOf(t);
+    const near = st ? [] : ALL.filter(b => (b.a + " " + b.m).toLowerCase().includes(t));
+    const nearSt = near[0] && near[0].s;
+    const state = ALL.filter(b => b.s === (st || nearSt) && !near.includes(b));
+    const list = near.map(b => card(b, true)).concat(state.slice(0, 9).map(b => card(b, false)));
+    const code = st || nearSt;
+    box.innerHTML = (list.join("") ||
+      `<div class="card" style="grid-column:1/-1"><h3 style="margin-top:0">No listed buyer here yet</h3><p style="margin:0">Send us your details below anyway and we'll find you an offer, or <a href="prices.html#mail">sell by mail</a> with a free shipping label.</p></div>`) +
+      (code ? `<p class="note" style="grid-column:1/-1;margin:0"><a href="sell-test-strips-${STATE_NAMES[code].replace(/[^a-z]+/g, "-")}.html">See all buyers in ${STATE_NAMES[code].replace(/\b\w/g, c => c.toUpperCase())} →</a></p>` : "");
   };
   $("findBtn").onclick = find;
   cityIn.onkeydown = e => { if (e.key === "Enter") find(); };
