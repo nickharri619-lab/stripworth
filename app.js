@@ -53,8 +53,21 @@ if ($("quick")) {
 const TALLY_ID = "EqXWkr";
 const tallySrc = buyer => `https://tally.so/embed/${TALLY_ID}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1` +
   (buyer ? `&buyer=${encodeURIComponent(buyer)}` : "");
-if ($("sellForm")) $("sellForm").src = tallySrc($("sellForm").dataset.buyer || "");
-function pickBuyer(n) { $("sellForm").src = tallySrc(n); $("sellForm").scrollIntoView({behavior: "smooth"}); }
+if ($("sellForm")) {
+  const f = $("sellForm");
+  f.dataset.tallySrc = tallySrc(f.dataset.buyer || "");
+  // Tally's own embed script sizes the iframe to the form so Submit is always visible
+  const t = document.createElement("script");
+  t.src = "https://tally.so/widgets/embed.js";
+  t.onload = () => { if (window.Tally) Tally.loadEmbeds(); else f.src = f.dataset.tallySrc; };
+  t.onerror = () => { f.src = f.dataset.tallySrc; };
+  document.body.appendChild(t);
+}
+function pickBuyer(n) {
+  const f = $("sellForm"), u = tallySrc(n);
+  f.dataset.tallySrc = u; f.src = u;
+  f.scrollIntoView({behavior: "smooth"});
+}
 const VERIFIED = [];
 const STATE_NAMES = {AL:"alabama",AK:"alaska",AZ:"arizona",AR:"arkansas",CA:"california",CO:"colorado",CT:"connecticut",DE:"delaware",DC:"washington dc",
   FL:"florida",GA:"georgia",HI:"hawaii",ID:"idaho",IL:"illinois",IN:"indiana",IA:"iowa",KS:"kansas",KY:"kentucky",LA:"louisiana",ME:"maine",MD:"maryland",
