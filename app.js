@@ -68,8 +68,8 @@ const ALL = VERIFIED.concat(DIRLIST);
 function card(b, near) {
   return `<div class="card buyer"><h3>${esc(b.n)}</h3>
   <div style="margin:4px 0 8px">${b.verified ? '<span class="pill">✓ Verified by StripWorth</span> '
-    : '<span class="pill" style="background:#fff4e5;color:#8a5a00" title="Found in public listings. Not checked by StripWorth and not affiliated.">Unverified</span> '}${
-    near ? '<span class="pill" style="background:#eef1f7;color:var(--muted)">Serves your area</span>' : ''}</div>
+    : '<span class="pill warn" title="Found in public listings. Not checked by StripWorth and not affiliated.">Unverified</span> '}${
+    near ? '<span class="pill soft">Serves your area</span>' : ''}</div>
   <ul><li>${esc(b.a)}</li><li>${esc(b.how)}</li><li>Buys: ${esc(b.buys)}</li>${b.pay ? `<li>Pays: ${esc(b.pay)}</li>` : ""}</ul>
   <a class="btn" href="#offer" onclick='pickBuyer(${JSON.stringify(b.n).replace(/'/g, "")});return false'>Request an offer</a></div>`;
 }
