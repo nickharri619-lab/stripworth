@@ -76,7 +76,7 @@ const STATE_NAMES = {AL:"alabama",AK:"alaska",AZ:"arizona",AR:"arkansas",CA:"cal
   SC:"south carolina",SD:"south dakota",TN:"tennessee",TX:"texas",UT:"utah",VT:"vermont",VA:"virginia",WA:"washington",WV:"west virginia",WI:"wisconsin",WY:"wyoming"};
 const NYC = ["new york city", "nyc", "manhattan", "brooklyn", "queens", "bronx", "staten island"];
 const esc = s => String(s || "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-const DIRLIST = (typeof BUYERS_DIR !== "undefined" ? BUYERS_DIR : []).map(b => ({...b, verified: false}));
+const DIRLIST = (typeof BUYERS_DIR !== "undefined" ? BUYERS_DIR : []).map(b => ({...b, verified: swVerified(b.n)}));
 const ALL = VERIFIED.concat(DIRLIST);
 function card(b, near) {
   return `<div class="card buyer"><h3>${esc(b.n)}</h3>
@@ -130,6 +130,7 @@ function findBuyers(raw) {
     code = st || (near[0] && near[0].s) || null;
   }
   const state = code ? ALL.filter(b => b.s === code && !near.includes(b)) : [];
+  near.sort(swPriority); state.sort(swPriority);
   return {near, state, code, label};
 }
 function drawBuyers(box, raw) {
@@ -161,3 +162,22 @@ if ($("city")) {
   const focusIfAsked = () => { if (/^#(offer|near)$/.test(location.hash) && matchMedia("(hover:hover)").matches) cityIn.focus({preventScroll: true}); };
   focusIfAsked(); addEventListener("hashchange", focusIfAsked);
 }
+
+// Apply reviewed, unexpired business status to pre-rendered city/state cards.
+const buyerGroups = new Set();
+document.querySelectorAll('.card.buyer').forEach(el => {
+  const name = el.querySelector('h3')?.textContent.trim();
+  const badge = el.querySelector('.pill');
+  if (!badge || !/Unverified|Verified by StripWorth/.test(badge.textContent)) return;
+  const active = swVerified(name);
+  badge.textContent = active ? '✓ Verified by StripWorth' : 'Unverified';
+  badge.classList.toggle('warn', !active);
+  badge.title = active ? 'Business contact and identity reviewed by StripWorth; membership current. Not a guarantee of payment or service.' : 'Not currently verified by StripWorth.';
+  el.dataset.verified = active ? '1' : '0';
+  buyerGroups.add(el.parentElement);
+});
+buyerGroups.forEach(group => {
+  Array.from(group.children).filter(el => el.matches('.card.buyer'))
+    .sort((a,b) => Number(b.dataset.verified || 0) - Number(a.dataset.verified || 0))
+    .forEach(el => group.appendChild(el));
+});
